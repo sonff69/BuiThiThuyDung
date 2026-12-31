@@ -1672,6 +1672,75 @@
     }
     #toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Floating Background Music Control */
+    .music-toggle {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1150;
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: rgba(53, 6, 16, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink-accent);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.58rem 0.98rem 0.58rem 0.82rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 12px 32px rgba(18, 2, 6, 0.48);
+      transition: transform 0.28s var(--ease-silk), border-color 0.28s ease, background 0.28s ease, color 0.28s ease;
+    }
+    .music-toggle:hover {
+      border-color: var(--p-gold);
+      color: var(--ink-display);
+      background: rgba(90, 14, 30, 0.92);
+      transform: translateY(-2px);
+    }
+    .music-toggle.is-playing {
+      border-color: var(--line-gold);
+      color: var(--ink-gold);
+    }
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+      width: 13px;
+      justify-content: center;
+    }
+    .music-bars span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 0.25s ease;
+    }
+    .music-toggle.is-playing .music-bars span:nth-child(1) {
+      animation: musicWave 0.9s ease-in-out infinite;
+    }
+    .music-toggle.is-playing .music-bars span:nth-child(2) {
+      animation: musicWave 0.7s ease-in-out 0.18s infinite;
+    }
+    .music-toggle.is-playing .music-bars span:nth-child(3) {
+      animation: musicWave 0.82s ease-in-out 0.34s infinite;
+    }
+    @keyframes musicWave {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    @media (max-width: 780px) {
+      .music-toggle { right: 14px; bottom: 14px; padding: 0.5rem 0.82rem; font-size: 0.68rem; }
+    }
+
     /* Footer */
     .site-footer {
       position: relative;
@@ -3078,6 +3147,13 @@
     </div>
   </div>
 
+  <!-- Background Music (place your audio file right next to index.html as music.mp3) -->
+  <audio id="bgMusic" src="music.mp3" loop preload="auto" autoplay playsinline></audio>
+  <button class="music-toggle" id="musicToggleBtn" type="button" aria-label="Bật hoặc tắt nhạc nền" aria-pressed="false">
+    <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="musicToggleLabel">Nhạc nền</span>
+  </button>
+
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -4196,7 +4272,88 @@
       }, { passive: true });
 
       /* ================================================================
-         14. BOOTSTRAP
+         14. BACKGROUND MUSIC (Autoplay with gentle fade-in & gesture fallback)
+         ================================================================ */
+      const bgMusic = $("#bgMusic");
+      const musicBtn = $("#musicToggleBtn");
+      const musicLbl = $("#musicToggleLabel");
+      const TARGET_VOL = 0.42;
+      let userPaused = false;
+      let fadeTimer = null;
+
+      function setMusicUI(playing) {
+        musicBtn.classList.toggle("is-playing", playing);
+        musicBtn.setAttribute("aria-pressed", String(playing));
+        musicLbl.textContent = playing ? "Đang phát" : "Bật nhạc";
+      }
+
+      function fadeVolumeTo(target, ms = 900) {
+        clearInterval(fadeTimer);
+        const start = bgMusic.volume;
+        const steps = 18;
+        let i = 0;
+        fadeTimer = setInterval(() => {
+          i++;
+          const v = start + (target - start) * (i / steps);
+          bgMusic.volume = Math.max(0, Math.min(1, v));
+          if (i >= steps) clearInterval(fadeTimer);
+        }, Math.max(20, ms / steps));
+      }
+
+      function tryAutoPlay() {
+        if (!bgMusic || userPaused || !bgMusic.paused) return;
+        bgMusic.volume = 0;
+        const p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            setMusicUI(true);
+            fadeVolumeTo(TARGET_VOL, 1100);
+            removeUnlockListeners();
+          }).catch(() => {
+            setMusicUI(false);
+          });
+        }
+      }
+
+      const unlockEvents = ["pointerdown", "click", "keydown", "touchstart"];
+      function onFirstGesture(e) {
+        if (e.target.closest("#musicToggleBtn")) return;
+        tryAutoPlay();
+      }
+      function removeUnlockListeners() {
+        unlockEvents.forEach((ev) => window.removeEventListener(ev, onFirstGesture, true));
+      }
+      unlockEvents.forEach((ev) => window.addEventListener(ev, onFirstGesture, { capture: true, passive: true }));
+
+      musicBtn.addEventListener("click", () => {
+        if (bgMusic.paused) {
+          userPaused = false;
+          bgMusic.volume = 0;
+          bgMusic.play().then(() => {
+            setMusicUI(true);
+            fadeVolumeTo(TARGET_VOL, 700);
+            removeUnlockListeners();
+          }).catch(() => {
+            showToast("Chưa tìm thấy tệp music.mp3 trong thư mục web.");
+          });
+        } else {
+          userPaused = true;
+          clearInterval(fadeTimer);
+          bgMusic.pause();
+          setMusicUI(false);
+        }
+      });
+
+      bgMusic.addEventListener("error", () => {
+        musicLbl.textContent = "Chưa có nhạc";
+        musicBtn.title = "Hãy đặt file nhạc tên music.mp3 cùng cấp với index.html";
+      });
+
+      // Attempt autoplay immediately when entering the portfolio
+      tryAutoPlay();
+
+      /* ================================================================
+         15. BOOTSTRAP
          ================================================================ */
       Object.keys(DRIVE_EMBEDS).forEach(renderDriveViewer);
       renderPagers();
