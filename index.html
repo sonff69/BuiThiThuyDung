@@ -815,39 +815,96 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Profile showcase below hero fold in About tab */
+    /* Profile showcase below hero fold in About tab — Heirloom Editorial Gallery Frame */
     .portrait-wrap {
       position: relative;
-      max-width: 340px;
+      max-width: 348px;
       margin: 0 auto;
+      padding: 12px 14px 16px;
+    }
+    .portrait-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 20px 6px 8px 22px;
+      border: 1px solid rgba(232, 194, 72, 0.42);
+      background: rgba(53, 6, 16, 0.46);
+      transform: rotate(3.2deg);
+      transition: transform 0.65s var(--ease-silk), border-color 0.4s ease;
+      pointer-events: none;
+    }
+    .portrait-wrap:hover::before {
+      transform: rotate(1deg) translate(2px, -2px);
+      border-color: rgba(232, 194, 72, 0.72);
     }
     .portrait-frame {
       position: relative;
-      border-radius: 170px 170px 18px 18px;
-      overflow: hidden;
-      border: 1px solid var(--line-strong);
-      padding: 10px;
-      background: linear-gradient(160deg, rgba(235, 193, 173, 0.18), rgba(53, 6, 16, 0.7));
-      box-shadow: var(--shadow-soft);
+      z-index: 2;
+      padding: 14px 14px 52px;
+      background: linear-gradient(165deg, #f7f1ea 0%, #ede2d6 100%);
+      border: 1px solid rgba(235, 193, 173, 0.65);
+      box-shadow: 0 26px 58px rgba(18, 2, 6, 0.56), inset 0 0 0 1px rgba(107, 20, 39, 0.08);
+      transform: rotate(-1.8deg);
+      transition: transform 0.65s var(--ease-silk), box-shadow 0.5s var(--ease-silk);
     }
-    .portrait-frame img {
+    .portrait-wrap:hover .portrait-frame {
+      transform: rotate(0deg) translateY(-5px);
+      box-shadow: 0 32px 66px rgba(18, 2, 6, 0.62), inset 0 0 0 1px rgba(107, 20, 39, 0.12);
+    }
+    .portrait-photo-box {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(73, 9, 23, 0.18);
+      background: #2d050e;
+    }
+    .portrait-frame img.portrait-img {
       display: block;
       width: 100%;
       aspect-ratio: 3 / 4;
       object-fit: cover;
       object-position: center top;
-      border-radius: 160px 160px 12px 12px;
-      transition: transform 0.7s var(--ease-silk);
+      transition: transform 0.75s var(--ease-silk);
     }
-    .portrait-frame:hover img { transform: scale(1.03); }
+    .portrait-wrap:hover img.portrait-img { transform: scale(1.035); }
+    .portrait-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 13px;
+      text-align: center;
+      font-family: var(--font-script);
+      font-size: 1.48rem;
+      line-height: 1.1;
+      color: #5a0e1e;
+      letter-spacing: 0.01em;
+      user-select: none;
+    }
+    .portrait-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.2deg);
+      width: 84px;
+      height: 22px;
+      background: rgba(235, 193, 173, 0.34);
+      border: 1px solid rgba(248, 244, 241, 0.3);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(20, 2, 6, 0.25);
+      z-index: 4;
+      pointer-events: none;
+    }
     .portrait-botanical-accent {
       position: absolute;
-      width: 150px;
-      bottom: -36px;
-      right: -46px;
+      width: 146px;
+      bottom: -24px;
+      right: -36px;
+      z-index: 5;
       pointer-events: none;
-      filter: drop-shadow(0 12px 24px rgba(15, 2, 5, 0.5));
-      transform: rotate(8deg);
+      filter: drop-shadow(0 12px 24px rgba(15, 2, 5, 0.55));
+      transform: rotate(9deg);
+      transition: transform 0.7s var(--ease-silk);
+    }
+    .portrait-wrap:hover .portrait-botanical-accent {
+      transform: rotate(4deg) translate(-2px, -3px);
     }
 
     .info-row {
@@ -1786,7 +1843,11 @@
         <div class="grid-2 reveal" style="align-items:center; gap:2.6rem;">
           <div class="portrait-wrap">
             <div class="portrait-frame">
-              <img src="avt.jpg" alt="Chân dung Bùi Thị Thuỳ Dung" loading="eager" />
+              <span class="portrait-tape" aria-hidden="true"></span>
+              <div class="portrait-photo-box">
+                <img class="portrait-img" src="avt.jpg" alt="Chân dung Bùi Thị Thuỳ Dung" loading="eager" />
+              </div>
+              <span class="portrait-caption">Thuỳ Dung · SIS</span>
             </div>
             <img class="portrait-botanical-accent" src="assets/peony-about.webp" alt="" aria-hidden="true" loading="lazy" />
           </div>
